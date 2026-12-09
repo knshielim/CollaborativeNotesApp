@@ -1,0 +1,112 @@
+@import './tokens.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: rgb(var(--primary) / 0.22); }
+  :focus-visible { outline: 2px solid rgb(var(--primary)); outline-offset: 2px; border-radius: 6px; }
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--border-strong)) transparent; }
+  h1, h2, h3 { letter-spacing: -0.015em; }
+}
+
+@layer components {
+  .card { @apply rounded-card border border-border bg-surface shadow-sm; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium; }
+  .kbd { @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-border bg-surface-2 px-1 font-mono text-2xs text-fg-muted; }
+  .skeleton { @apply relative overflow-hidden rounded-md bg-surface-3; }
+  .skeleton::after { content: ''; @apply absolute inset-0 -translate-x-full animate-shimmer; background: linear-gradient(90deg, transparent, rgb(var(--surface) / 0.6), transparent); }
+  .lift { @apply transition-[transform,box-shadow] duration-base ease-out hover:-translate-y-0.5 hover:shadow-md; }
+  .press { @apply transition-transform duration-fast active:scale-[0.97]; }
+  .scroll-area { @apply overflow-y-auto overscroll-contain; }
+}
+
+/* ---------------------------------------------------------- Editor (ProseMirror) */
+.folia-editor { --editor-font: theme('fontFamily.sans'); }
+.folia-editor[data-font='serif'] { --editor-font: theme('fontFamily.serif'); }
+.folia-editor[data-font='mono'] { --editor-font: theme('fontFamily.mono'); }
+.ProseMirror {
+  font-family: var(--editor-font);
+  @apply min-h-[40vh] pb-32 text-[1.0625rem] leading-[1.75] text-fg outline-none;
+}
+.ProseMirror > * + * { margin-top: 0.6em; }
+.ProseMirror p.is-empty:first-child::before,
+.ProseMirror .is-empty::before {
+  content: attr(data-placeholder);
+  @apply pointer-events-none float-left h-0 text-fg-subtle;
+}
+.ProseMirror h1 { @apply mt-8 font-display text-[1.875rem] font-semibold leading-tight; }
+.ProseMirror h2 { @apply mt-7 text-[1.4rem] font-semibold leading-snug; }
+.ProseMirror h3 { @apply mt-5 text-[1.15rem] font-semibold; }
+.ProseMirror ul { @apply list-disc pl-6; }
+.ProseMirror ol { @apply list-decimal pl-6; }
+.ProseMirror li > p { margin: 0; }
+.ProseMirror li + li { margin-top: 0.2em; }
+.ProseMirror li::marker { color: rgb(var(--fg-subtle)); }
+.ProseMirror a { @apply cursor-pointer text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary; }
+.ProseMirror blockquote { @apply border-l-[3px] border-primary/50 pl-4 italic text-fg-muted; }
+.ProseMirror hr { @apply my-6 border-border; }
+.ProseMirror code { @apply rounded-md bg-surface-3 px-1.5 py-0.5 font-mono text-[0.85em] text-danger; }
+.ProseMirror mark { @apply rounded px-0.5; color: inherit; }
+.ProseMirror img { @apply max-w-full rounded-lg; }
+.ProseMirror img.ProseMirror-selectednode { @apply ring-2 ring-primary; }
+.ProseMirror ul[data-type='taskList'] { @apply list-none pl-1; }
+.ProseMirror ul[data-type='taskList'] li { @apply flex items-start gap-2; }
+.ProseMirror ul[data-type='taskList'] li > label { @apply mt-[0.3em] select-none; }
+.ProseMirror ul[data-type='taskList'] li > label input {
+  @apply h-4 w-4 cursor-pointer appearance-none rounded-[5px] border-[1.5px] border-border-strong bg-surface transition-colors;
+}
+.ProseMirror ul[data-type='taskList'] li > label input:checked {
+  @apply border-primary bg-primary;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.ProseMirror ul[data-type='taskList'] li[data-checked='true'] > div { @apply text-fg-subtle line-through; }
+.ProseMirror ul[data-type='taskList'] li > div { @apply flex-1; }
+
+.ProseMirror pre {
+  @apply relative overflow-x-auto rounded-xl border border-border bg-surface-2 p-4 font-mono text-sm leading-relaxed;
+}
+.ProseMirror pre code { @apply bg-transparent p-0 text-fg; font-size: inherit; }
+.hljs-comment, .hljs-quote { color: rgb(var(--fg-subtle)); font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-built_in { color: rgb(var(--primary)); }
+.hljs-string, .hljs-attr, .hljs-template-tag { color: rgb(var(--success)); }
+.hljs-number, .hljs-literal, .hljs-variable { color: rgb(var(--warning)); }
+.hljs-title, .hljs-section, .hljs-function { color: rgb(var(--info)); }
+.hljs-type, .hljs-class, .hljs-tag, .hljs-name { color: rgb(var(--danger)); }
+
+.ProseMirror table { @apply my-4 w-full table-fixed border-collapse overflow-hidden; }
+.ProseMirror th, .ProseMirror td { @apply relative min-w-[80px] border border-border px-3 py-2 align-top; }
+.ProseMirror th { @apply bg-surface-2 text-left font-semibold; }
+.ProseMirror .selectedCell::after { content: ''; @apply pointer-events-none absolute inset-0 bg-primary/10; }
+.ProseMirror .column-resize-handle { @apply pointer-events-none absolute -right-0.5 bottom-0 top-0 w-1 bg-primary; }
+.ProseMirror .tableWrapper { @apply overflow-x-auto; }
+
+.ProseMirror .wiki-link {
+  @apply cursor-pointer rounded-md bg-primary-soft px-1 py-px font-medium text-primary no-underline;
+}
+.ProseMirror .wiki-link.is-missing { @apply border border-dashed border-primary/50 bg-transparent; }
+.ProseMirror .mention { @apply rounded-md bg-accent-soft px-1 font-medium text-accent; }
+.ProseMirror .comment-mark { background: rgb(var(--warning) / 0.18); border-bottom: 2px solid rgb(var(--warning) / 0.6); cursor: pointer; }
+.ProseMirror .comment-mark.is-active { background: rgb(var(--warning) / 0.35); }
+.ProseMirror .long-sentence { background: rgb(var(--danger) / 0.1); text-decoration: underline wavy rgb(var(--danger) / 0.6); }
+.ProseMirror-gapcursor:after { border-top-color: rgb(var(--fg)); }
+.ProseMirror .ProseMirror-selectednode > .node-view { @apply ring-2 ring-primary/50; }
+.collaboration-cursor__caret { @apply relative -ml-px border-l-2 border-r-0; word-break: normal; pointer-events: none; }
+
+/* typewriter / zen */
+.zen .ProseMirror { @apply text-[1.15rem] leading-[1.9]; }
+
+/* ---------------------------------------------------------- Print */
+@media print {
+  body { background: white !important; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .ProseMirror { min-height: 0; padding-bottom: 0; }
+}
+.print-only { display: none; }
